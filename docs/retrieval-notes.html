@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tech-Know-How 的切片对照与复合题漏答复盘，含 Top 3 覆盖对比和修复依据。">
+  <title>检索复盘 · Tech-Know-How</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">跳到正文</a>
+  <header class="top"><div class="wrap">
+    <a class="brand" href="./">Tech-Know-How</a>
+    <nav aria-label="页面导航">
+      <a href="./">概览</a>
+      <a href="architecture.html">系统架构</a>
+      <a href="evaluation.html">验收报告</a>
+      <a href="retrieval-notes.html" aria-current="page">检索复盘</a>
+      <a href="https://github.com/JJJJJamesShao/Tech-Know-How">GitHub</a>
+    </nav>
+  </div></header>
+  <main id="content" class="wrap">
+    <header class="page-intro">
+      <h1>切片对照与复合题漏答复盘</h1>
+      <p class="muted">两项实验回答了两个工程问题。切得更短会不会丢掉跨段证据？候选相关时，怎样判断复合问题的每一项都有原文支持？</p>
+    </header>
+    <section id="chunking" class="section" aria-labelledby="chunking-title">
+      <h2 id="chunking-title">切片对照 · 保留标题和段落边界</h2>
+      <p>从一篇关于搜索、重排和问答的官方技术文章取出 4,099 字符正文。标题组按结构切分，模型组只让语言模型返回连续段落的切分边界。两组共用同一个本地 Qwen Embedding、查询向量和排序方法，另两篇文章的 7 个候选片段保持一致。每题只核对 Top 3 是否覆盖预先列出的证据要点。<a href="https://github.com/openai/openai-cookbook/blob/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/examples/Question_answering_using_a_search_API.ipynb">实验用官方文章</a></p>
+      <div class="table-area" role="region" tabindex="0" aria-label="切片方法对照">
+        <table>
+          <thead><tr><th scope="col">指标</th><th scope="col">按标题切分</th><th scope="col">按模型边界切分</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">目标文章片段数</th><td>4</td><td>6</td></tr>
+            <tr><th scope="row">复合题证据齐全</th><td>2/2</td><td>1/2</td></tr>
+            <tr><th scope="row">两道复合题的证据要点</th><td>7/7</td><td>6/7</td></tr>
+            <tr><th scope="row">首题 Top 3 正文长度</th><td>3,833 字符</td><td>1,664 字符</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>首道复合题的标题组第 3 名保留了整个流程。模型组的前三名有两段集中在搜索阶段，包含引用要求的片段排在前三之外。模型切分减少了输入长度，同时使这道题少了一项证据。单点对照两组均能找齐证据。</p>
+      <div class="card notice metrics">
+        <h3>工程决定</h3>
+        <p>正式索引保留标题与段落切分。这次对照覆盖一篇文章、两道复合题和一道单点题，足以解释本次取舍。实验使用临时索引，正式 SQLite 索引未改动。</p>
+      </div>
+    </section>
+    <section id="compound-questions" class="section" aria-labelledby="compound-title">
+      <h2 id="compound-title">复合题漏答 · 按要点校验证据</h2>
+      <div class="grid columns metrics">
+        <article class="card">
+          <h3>案例一 · 召回相关，证据覆盖不全</h3>
+          <p>问题同时涉及查询执行、重排依据与最终引用。旧向量排序前两名讲搜索和重排，回答漏了并行执行和参考链接。这两项证据位于排序第 12 的流程总览，旧审证将已有的部分证据放行。</p>
+          <p><strong>修复与复测</strong> · 首轮扩大审证候选，逐项检查全部待答要点。程序回读支持每个要点的原文段落，回答据此生成。复测覆盖三个待答要点，缺证为 0。</p>
+        </article>
+        <article class="card">
+          <h3>案例二 · 召回到相似主题，错过目标文章</h3>
+          <p>问题涉及环境配置、距离度量和可用点积的条件。旧 Top 3 都来自其他文章，真正相关的小节在该次排序分别排第 322 和 550。全局一味提高 Top K 会把大量候选交给审证。</p>
+          <p><strong>修复与复测</strong> · 利用标题和来源定位目标文章，缺证时拆成子查询，对候选文章分别补查，再一起审证。复测覆盖三个待答要点，缺证为 0。</p>
+        </article>
+      </div>
+      <p>运行时先做单查询检索。审证缺口触发定向补查，证据齐全时才生成带出处的回答。补查后仍有缺口就拒答。用分阶段记录区分召回失败、审证失败与生成漏答。</p>
+      <p class="muted">以上是有针对性的诊断与复测。完整周期的分数、抽样规则和额外误拒另见<a href="evaluation.html">验收报告</a>。</p>
+    </section>
+  </main>
+  <footer><div class="wrap">Tech-Know-How · 检索实验与决策</div></footer>
+</body>
+</html>

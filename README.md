@@ -4,7 +4,7 @@
 
 **项目状态** · 本地原型已实现 Web 问答、CLI、stdio MCP、持久化索引、跨进程恢复和滚动评测。
 
-[项目展示](https://jjjjjamesshao.github.io/Tech-Know-How/) · [系统架构](https://jjjjjamesshao.github.io/Tech-Know-How/architecture.html) · [验收报告](https://jjjjjamesshao.github.io/Tech-Know-How/evaluation.html)
+[项目展示](https://jjjjjamesshao.github.io/Tech-Know-How/) · [系统架构](https://jjjjjamesshao.github.io/Tech-Know-How/architecture.html) · [验收报告](https://jjjjjamesshao.github.io/Tech-Know-How/evaluation.html) · [检索复盘](https://jjjjjamesshao.github.io/Tech-Know-How/retrieval-notes.html)
 
 ## 系统实现
 

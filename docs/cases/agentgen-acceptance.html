@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AgentGen 脱敏工程验收案例，记录原工单续跑、独立容器终验和丢回执后的并发检查。">
+  <title>AgentGen · 独立验收案例</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">跳到正文</a>
+  <header class="top"><div class="wrap">
+    <a class="brand" href="#content">AgentGen</a>
+    <nav aria-label="页面导航">
+      <a href="#resume">原工单续跑</a>
+      <a href="#replay">写入与重放</a>
+      <a href="#js-cli">经验复用</a>
+    </nav>
+  </div></header>
+  <main id="content" class="wrap">
+    <header class="page-intro">
+      <h1>AgentGen 的独立验收案例</h1>
+      <p class="muted">AgentGen 按模块依赖组织编码和复审，再从候选产物验证用户可观察的行为。两次本地试验分别检验构建中断后的续跑，以及已经写入但客户端没收到回执时的恢复。</p>
+    </header>
+    <section id="resume" class="section" aria-labelledby="resume-title">
+      <h2 id="resume-title">构建中断后，接着完成原工单</h2>
+      <p>一个六模块构建在最后一个模块超时，前五个模块已合并。把续跑入口绑回原工单，保留五个模块的源码与复审回执，只补做剩余模块。独立验收从新容器启动，归档后再从另一个新容器重载并跑同一套检查。</p>
+      <div class="grid metrics">
+        <div class="card metric"><span>续跑时复用已合并模块</span><strong>5/6</strong></div>
+        <div class="card metric"><span>候选独立容器终验</span><strong>31/31</strong></div>
+        <div class="card metric"><span>发布归档重载复验</span><strong>31/31</strong></div>
+      </div>
+      <p>模块复审用于确认合并范围和依赖。最终放行依据是候选和归档运行后都通过外部验收。这组计数是一次任务的验收覆盖。</p>
+    </section>
+    <section id="replay" class="section" aria-labelledby="replay-title">
+      <h2 id="replay-title">对端已建单，回执在途中丢失</h2>
+      <p>在隔离 Docker 环境中，让模拟工单服务先把记录提交到自己的数据库，再断开连接。替换 Agent 容器并保留数据卷，重放原事件。验收同时读取 Agent 状态和模拟服务的实际建单次数。</p>
+      <div class="table-area" role="region" tabindex="0" aria-label="隔离环境中的故障与并发复验">
+        <table>
+          <thead><tr><th scope="col">测试路径</th><th scope="col">预期行为</th><th scope="col">观测结果</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">重放，能查到原单</th><td>回查并确认原有工单。</td><td>找回原单，无需再次批准。</td></tr>
+            <tr><th scope="row">重放，回查证据不足</th><td>保持待核对，等后续查证。</td><td>两条旧异常的所有重放合计新增建单请求 0 次。</td></tr>
+            <tr><th scope="row">新异常收到 6 个并发批准</th><td>同一业务动作只取得一次发送权。</td><td>对端收到 1 次建单请求，最终创建 1 张工单。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>工程取舍</strong> · 已发送但结果未知时，优先查证。代价是如果进程在真正发出前崩溃，操作也可能暂留待核对。本次结果来自单租户模拟服务和保留数据卷的复验。</p>
+    </section>
+    <section id="js-cli" class="section" aria-labelledby="reuse-title">
+      <h2 id="reuse-title">把现场故障转成可复跑的验收规则</h2>
+      <p>在任务开始前写下要观测的状态、失败后如何续跑、由谁核对写入次数。构建和验收绑定同一候选，观察结果回填到对应计划。js-cli 把这一习惯抽成公开检查器，用合成回执验证通过和阻断条件。上面的数据来自 AgentGen 的隔离容器实测。</p>
+      <p><a href="https://github.com/JJJJJamesShao/js-cli/blob/main/README.md#可复跑的验收示例">复跑 js-cli 的公开示例</a> · <a href="https://github.com/JJJJJamesShao/js-cli/actions/workflows/checks.yml">查看 CI</a></p>
+    </section>
+  </main>
+  <footer><div class="wrap">AgentGen · 脱敏案例 · 实测于 2026 年 11 月</div></footer>
+</body>
+</html>
