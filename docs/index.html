@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tech-Know-How 的本地 RAG 问答架构与三个完整周期的验收结果。">
+  <title>Tech-Know-How · 技术问答系统</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">跳到正文</a>
+  <header class="top"><div class="wrap">
+    <a class="brand" href="./">Tech-Know-How</a>
+    <nav aria-label="页面导航">
+      <a href="./" aria-current="page">概览</a>
+      <a href="architecture.html">系统架构</a>
+      <a href="evaluation.html">验收报告</a>
+      <a href="https://github.com/JJJJJamesShao/Tech-Know-How">GitHub</a>
+    </nav>
+  </div></header>
+  <main id="content" class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <p class="eyebrow">Local RAG · Web · MCP</p>
+      <h1 id="title">Tech-Know-How</h1>
+      <p class="lead">用中文查询官方 AI 技术资料。网页回答带出处，本地 AI 助手可以通过 MCP 检索同一份资料，并读取原文。</p>
+      <div class="actions">
+        <a class="action" href="evaluation.html">查看实测结果</a>
+        <a class="action secondary" href="architecture.html">查看系统架构</a>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="snapshot">
+      <h2 id="snapshot">验收快照</h2>
+      <div class="grid metrics">
+        <div class="card metric"><span>索引文档</span><strong>1,204</strong></div>
+        <div class="card metric"><span>索引片段</span><strong>14,973</strong></div>
+        <div class="card metric"><span>完整周期通过</span><strong>3/3</strong></div>
+      </div>
+      <p class="muted">三个完整周期的留出结果分别为 49/50、49/50 和 50/50。每个周期重新抽样调试，再运行一组独立留出题。</p>
+    </section>
+    <section class="section" aria-labelledby="implementation">
+      <h2 id="implementation">实现要点</h2>
+      <div class="grid metrics features">
+        <article class="card"><h3>可追溯问答</h3><p>逐项审查问题是否有原文支持。证据充分时返回回答与来源，补查后仍不足时拒答。</p></article>
+        <article class="card"><h3>本地 MCP</h3><p>使用稳定片段 ID 连接检索和正文读取，让 Codex 等客户端能够自行核对证据。</p></article>
+        <article class="card"><h3>恢复与诊断</h3><p>CLI 从持久化检查点跨进程续跑。结构化日志记录检索、审证、模型调用和耗时。</p></article>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap">Tech-Know-How · 本地技术问答项目展示</div></footer>
+</body>
+</html>

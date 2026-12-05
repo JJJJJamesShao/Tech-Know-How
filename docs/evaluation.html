@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tech-Know-How 的抽样方法、三个完整验收周期的成绩与稳定性发现。">
+  <title>验收报告 · Tech-Know-How</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">跳到正文</a>
+  <header class="top"><div class="wrap">
+    <a class="brand" href="./">Tech-Know-How</a>
+    <nav aria-label="页面导航">
+      <a href="./">概览</a>
+      <a href="architecture.html">系统架构</a>
+      <a href="evaluation.html" aria-current="page">验收报告</a>
+      <a href="https://github.com/JJJJJamesShao/Tech-Know-How">GitHub</a>
+    </nav>
+  </div></header>
+  <main id="content" class="wrap">
+    <header class="page-intro">
+      <h1>三个完整周期的验收报告</h1>
+      <p class="muted">2026 年 12 月 2 日实测。三个周期均通过，留出题合计通过 148/150。每个周期先独立完成随机调试，再运行一次留出验收。</p>
+    </header>
+    <section class="section" aria-labelledby="scores">
+      <h2 id="scores">正式计分结果</h2>
+      <div class="table-area" tabindex="0" role="region" aria-labelledby="scores">
+        <table>
+          <thead><tr><th scope="col">周期</th><th scope="col">最后三轮调试</th><th scope="col">留出通过</th><th scope="col">P50 / P95</th><th scope="col">扣分</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>100/100 × 3</td><td><strong>49/50</strong></td><td>2.86 s / 4.78 s</td><td>一次模型响应不完整</td></tr>
+            <tr><th scope="row">2</th><td>100/100 × 3</td><td><strong>49/50</strong></td><td>2.70 s / 4.39 s</td><td>一次可答题误拒</td></tr>
+            <tr><th scope="row">3</th><td>100/100 × 3</td><td><strong>50/50</strong></td><td>2.87 s / 3.90 s</td><td>无</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">耗时为各周期 50 道留出题的单题问答耗时，单位为秒，评分调用另行完成。周期内使用同一实现版本。周期 2 调试期间修复了同名 SDK 指南路由与文章语境审证问题。</p>
+    </section>
+    <section class="section" aria-labelledby="method">
+      <h2 id="method">抽样与评分</h2>
+      <ol class="rule-list">
+        <li><strong>调试</strong>。每轮从已复核的调试池随机取 200 道，再从这 200 道中无放回抽 100 道计分。目标 100/100，单轮至少 99/100 才达标。遇到扣分先复盘。</li>
+        <li><strong>留出验收</strong>。本周期同版本调试连续三轮达标后，随机抽取 50 道未参加调试、此前未用于验收的留出题。至少通过 49 道才通过本周期。</li>
+        <li><strong>完整周期</strong>。验收后重新开始抽样和调试。连续三个完整周期通过后结束。前一次额外跑过的两组留出测试记为补充记录，对应题目继续作为已用题处理。</li>
+      </ol>
+      <p>按题核对回答或拒答分支、必答要点及引用支持。可答题由隔离的模型调用评分，评分与问答采用同款模型。题卡先核对事实与逐字引文，再复核题意、约束和缺证标签。</p>
+    </section>
+    <section class="section" aria-labelledby="scope">
+      <h2 id="scope">测试范围</h2>
+      <p>语料来自 OpenAI 和 Anthropic 的官方资料快照，共 1,204 篇文档、14,973 个片段。测试使用本地 Qwen Embedding、SQLite 索引与阿里云 Token Plan。三组正式留出题来源与调试池隔离，150 道题在正式验收之间无重复。</p>
+      <div class="card notice metrics">
+        <h3>额外网页抽查</h3>
+        <p>一道指定文章的参数题单独复测四次，一次回答、三次误拒。三次误拒均命中目标文章，审证仍判为缺证。正式成绩按各周期预先抽取的题目计分。</p>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap">Tech-Know-How · 实测报告</div></footer>
+</body>
+</html>
